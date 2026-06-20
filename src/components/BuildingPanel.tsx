@@ -1,10 +1,11 @@
 import { useSceneStore } from '@/store/useSceneStore';
 import { WINDMILL_PARTS } from '@/utils/constants';
-import { Hammer, Check, RotateCcw, ChevronRight, Sparkles, Undo2 } from 'lucide-react';
+import { Hammer, Check, RotateCcw, Sparkles, Undo2, Hand } from 'lucide-react';
 
 export default function BuildingPanel() {
   const assembledParts = useSceneStore((state) => state.assembledParts);
-  const selectedPart = useSceneStore((state) => state.selectedPart);
+  const draggingPart = useSceneStore((state) => state.draggingPart);
+  const isDragOverBuildZone = useSceneStore((state) => state.isDragOverBuildZone);
   const buildComplete = useSceneStore((state) => state.buildComplete);
   const buildError = useSceneStore((state) => state.buildError);
   const resetBuild = useSceneStore((state) => state.resetBuild);
@@ -12,11 +13,13 @@ export default function BuildingPanel() {
 
   const nextOrder = assembledParts.length;
   const expectedPart = WINDMILL_PARTS.find((p) => p.order === nextOrder);
-  const selectedPartInfo = selectedPart
-    ? WINDMILL_PARTS.find((p) => p.type === selectedPart)
+  const draggingPartInfo = draggingPart
+    ? WINDMILL_PARTS.find((p) => p.type === draggingPart)
     : null;
 
   const progress = (assembledParts.length / WINDMILL_PARTS.length) * 100;
+  const isCorrectDrag = draggingPart === expectedPart?.type && isDragOverBuildZone;
+  const isWrongDrag = draggingPart !== expectedPart?.type && isDragOverBuildZone;
 
   return (
     <div className="absolute top-6 right-6 z-10">
@@ -27,7 +30,7 @@ export default function BuildingPanel() {
           </div>
           <div>
             <h2 className="text-white font-bold text-lg">亲手搭风车</h2>
-            <p className="text-white/60 text-xs">从零件开始拼</p>
+            <p className="text-white/60 text-xs">拖动零件到左边空地</p>
           </div>
         </div>
 
@@ -68,10 +71,10 @@ export default function BuildingPanel() {
               className={`rounded-xl p-4 mb-4 border transition-all duration-300 ${
                 buildError
                   ? 'bg-red-500/25 border-red-400/50'
-                  : selectedPart
-                  ? selectedPart === expectedPart?.type
-                    ? 'bg-green-500/20 border-green-400/40'
-                    : 'bg-amber-500/20 border-amber-400/40'
+                  : isCorrectDrag
+                  ? 'bg-green-500/25 border-green-400/40'
+                  : isWrongDrag
+                  ? 'bg-orange-500/20 border-orange-400/40'
                   : 'bg-white/10 border-white/20'
               }`}
             >
@@ -79,8 +82,30 @@ export default function BuildingPanel() {
                 <div>
                   <div className="text-red-300 font-semibold text-sm mb-1">顺序不对！</div>
                   <p className="text-white/70 text-xs">
-                    拼错了，应该先装「{expectedPart?.name}」。按正确顺序重来哦～
+                    拼错了，应该先装「{expectedPart?.name}」。按正确顺序重新拖哦～
                   </p>
+                </div>
+              ) : isCorrectDrag ? (
+                <div>
+                  <div className="text-green-300 font-semibold text-sm mb-1">放对啦！</div>
+                  <p className="text-white/70 text-xs">松开鼠标确认放置「{draggingPartInfo?.name}」</p>
+                </div>
+              ) : isWrongDrag ? (
+                <div>
+                  <div className="text-orange-300 font-semibold text-sm mb-1">顺序不对</div>
+                  <p className="text-white/70 text-xs">
+                    当前应该先装「{expectedPart?.name}」，换个零件试试吧
+                  </p>
+                </div>
+              ) : draggingPart ? (
+                <div className="flex items-center gap-2">
+                  <Hand className="w-5 h-5 text-amber-300" />
+                  <div>
+                    <div className="text-white/60 text-xs">正在拖动</div>
+                    <div className="text-white font-semibold text-sm">
+                      {draggingPartInfo?.name}
+                    </div>
+                  </div>
                 </div>
               ) : expectedPart ? (
                 <div>
@@ -98,22 +123,11 @@ export default function BuildingPanel() {
               ) : null}
             </div>
 
-            {selectedPartInfo && (
+            {!draggingPart && !buildError && (
               <div className="bg-white/10 rounded-xl p-3 mb-4 border border-white/20">
-                <div className="flex items-center gap-2 text-xs">
-                  <div
-                    className={`w-2 h-2 rounded-full ${
-                      selectedPart === expectedPart?.type ? 'bg-green-400' : 'bg-amber-400'
-                    } animate-pulse`}
-                  />
-                  <span className="text-white/80">
-                    已选中：
-                    <span className="text-white font-medium">{selectedPartInfo.name}</span>
-                  </span>
-                  <ChevronRight className="w-3 h-3 text-white/50 ml-auto" />
-                  <span className="text-white/60">
-                    点击左边的圆圈放置
-                  </span>
+                <div className="flex items-center gap-2 text-xs text-white/70">
+                  <Hand className="w-3.5 h-3.5 text-amber-300" />
+                  <span>从右边零件堆按住零件，拖到左边绿色圆圈里</span>
                 </div>
               </div>
             )}
@@ -126,14 +140,18 @@ export default function BuildingPanel() {
             {WINDMILL_PARTS.map((part) => {
               const isDone = assembledParts.includes(part.type);
               const isCurrent = part.order === nextOrder && !buildComplete;
-              const isSelected = selectedPart === part.type;
+              const isDragging = draggingPart === part.type;
               return (
                 <div
                   key={part.type}
                   className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-300 ${
                     isDone
                       ? 'bg-green-500/20 border border-green-400/30'
-                      : isSelected
+                      : isDragging && isDragOverBuildZone
+                      ? part.type === expectedPart?.type
+                        ? 'bg-green-500/25 border border-green-400/40 scale-[1.02]'
+                        : 'bg-orange-500/20 border border-orange-400/40 scale-[1.02]'
+                      : isDragging
                       ? 'bg-amber-500/25 border border-amber-400/40 scale-[1.02]'
                       : isCurrent
                       ? 'bg-white/15 border border-white/30'
@@ -158,9 +176,7 @@ export default function BuildingPanel() {
                   >
                     {part.name}
                   </span>
-                  {isDone && (
-                    <Check className="w-3.5 h-3.5 text-green-400 ml-auto" />
-                  )}
+                  {isDone && <Check className="w-3.5 h-3.5 text-green-400 ml-auto" />}
                   {isCurrent && !isDone && (
                     <div className="ml-auto">
                       <div className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
@@ -175,7 +191,7 @@ export default function BuildingPanel() {
         <div className="flex gap-2">
           <button
             onClick={removeLastPart}
-            disabled={assembledParts.length === 0}
+            disabled={assembledParts.length === 0 || !!draggingPart}
             className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl
               bg-white/15 text-white/80 text-sm font-medium
               hover:bg-white/25 disabled:opacity-40 disabled:cursor-not-allowed
@@ -186,9 +202,11 @@ export default function BuildingPanel() {
           </button>
           <button
             onClick={resetBuild}
+            disabled={!!draggingPart}
             className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl
               bg-red-500/30 text-white text-sm font-medium
-              hover:bg-red-500/50 transition-all duration-200 border border-red-400/30"
+              hover:bg-red-500/50 disabled:opacity-40 disabled:cursor-not-allowed
+              transition-all duration-200 border border-red-400/30"
           >
             <RotateCcw className="w-4 h-4" />
             拆了重来

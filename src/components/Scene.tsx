@@ -9,6 +9,8 @@ import SkyEnvironment from './SkyEnvironment';
 import CameraControls from './CameraControls';
 import WindmillBuilder from './WindmillBuilder';
 import WindmillPartsPile from './WindmillPartsPile';
+import DragManager from './DragManager';
+import DraggingPart from './DraggingPart';
 import { useSceneStore } from '@/store/useSceneStore';
 import { WINDMILLS } from '@/utils/constants';
 
@@ -66,6 +68,8 @@ export default function Scene() {
 
       <WindmillBuilder />
       <WindmillPartsPile />
+      <DragManager />
+      <DraggingPart />
 
       <CameraControls />
     </Canvas>

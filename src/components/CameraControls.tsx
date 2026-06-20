@@ -2,10 +2,12 @@ import { useRef, useEffect } from 'react';
 import { useThree, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { OrbitControls as ThreeOrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { useSceneStore } from '@/store/useSceneStore';
 
 export default function CameraControls() {
   const { camera, gl } = useThree();
   const controlsRef = useRef<ThreeOrbitControls | null>(null);
+  const draggingPart = useSceneStore((state) => state.draggingPart);
 
   useEffect(() => {
     if (!controlsRef.current) {
@@ -29,6 +31,12 @@ export default function CameraControls() {
       controlsRef.current = null;
     };
   }, [camera, gl]);
+
+  useEffect(() => {
+    if (controlsRef.current) {
+      controlsRef.current.enabled = !draggingPart;
+    }
+  }, [draggingPart]);
 
   useFrame(() => {
     controlsRef.current?.update();

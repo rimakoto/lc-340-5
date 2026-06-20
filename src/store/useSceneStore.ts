@@ -10,6 +10,9 @@ interface SceneState {
   selectedPart: WindmillPartType | null;
   buildComplete: boolean;
   buildError: boolean;
+  draggingPart: WindmillPartType | null;
+  dragPosition: [number, number, number];
+  isDragOverBuildZone: boolean;
   setWindSpeed: (speed: number) => void;
   setTargetWindSpeed: (speed: number) => void;
   setTimeOfDay: (time: TimeOfDay) => void;
@@ -18,6 +21,10 @@ interface SceneState {
   resetBuild: () => void;
   clearBuildError: () => void;
   removeLastPart: () => void;
+  startDrag: (part: WindmillPartType, origin: [number, number, number]) => void;
+  updateDragPosition: (pos: [number, number, number]) => void;
+  setDragOverBuildZone: (over: boolean) => void;
+  endDrag: () => WindmillPartType | null;
 }
 
 export const useSceneStore = create<SceneState>((set, get) => ({
@@ -28,6 +35,9 @@ export const useSceneStore = create<SceneState>((set, get) => ({
   selectedPart: null,
   buildComplete: false,
   buildError: false,
+  draggingPart: null,
+  dragPosition: [0, 0, 0],
+  isDragOverBuildZone: false,
   setWindSpeed: (speed: number) => set({ windSpeed: speed }),
   setTargetWindSpeed: (speed: number) => set({ targetWindSpeed: speed }),
   setTimeOfDay: (time: TimeOfDay) => set({ timeOfDay: time }),
@@ -58,6 +68,8 @@ export const useSceneStore = create<SceneState>((set, get) => ({
       selectedPart: null,
       buildComplete: false,
       buildError: false,
+      draggingPart: null,
+      isDragOverBuildZone: false,
     }),
   clearBuildError: () => set({ buildError: false }),
   removeLastPart: () => {
@@ -68,5 +80,25 @@ export const useSceneStore = create<SceneState>((set, get) => ({
         buildComplete: false,
       });
     }
+  },
+  startDrag: (part: WindmillPartType, origin: [number, number, number]) =>
+    set({
+      draggingPart: part,
+      dragPosition: origin,
+      selectedPart: null,
+      isDragOverBuildZone: false,
+    }),
+  updateDragPosition: (pos: [number, number, number]) =>
+    set({ dragPosition: pos }),
+  setDragOverBuildZone: (over: boolean) =>
+    set({ isDragOverBuildZone: over }),
+  endDrag: () => {
+    const state = get();
+    const part = state.draggingPart;
+    set({
+      draggingPart: null,
+      isDragOverBuildZone: false,
+    });
+    return part;
   },
 }));

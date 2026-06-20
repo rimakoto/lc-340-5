@@ -1,9 +1,13 @@
-import { useRef, useMemo } from 'react';
-import { useFrame, ThreeEvent } from '@react-three/fiber';
+import { useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useSceneStore } from '@/store/useSceneStore';
 import { WindmillPartType } from '@/types';
-import { BUILD_POSITION, WINDMILL_PARTS, BLADE_ROTATION_SPEED_MULTIPLIER } from '@/utils/constants';
+import {
+  BUILD_POSITION,
+  WINDMILL_PARTS,
+  BLADE_ROTATION_SPEED_MULTIPLIER,
+} from '@/utils/constants';
 
 const scale = 1;
 const towerHeight = 8 * scale;
@@ -14,17 +18,12 @@ const bladeWidth = 0.5 * scale;
 const bladeThickness = 0.1 * scale;
 
 function FoundationPart({ ghost = false }: { ghost?: boolean }) {
-  const opacity = ghost ? 0.35 : 1;
+  const opacity = ghost ? 0.45 : 1;
   return (
     <group>
       <mesh position={[0, 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow={!ghost}>
         <circleGeometry args={[towerBottomRadius * 1.8, 32]} />
-        <meshStandardMaterial
-          color="#5d4037"
-          roughness={0.95}
-          transparent
-          opacity={opacity}
-        />
+        <meshStandardMaterial color="#5d4037" roughness={0.95} transparent opacity={opacity} />
       </mesh>
       <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[towerBottomRadius * 1.5, towerBottomRadius * 1.7, 32]} />
@@ -35,17 +34,12 @@ function FoundationPart({ ghost = false }: { ghost?: boolean }) {
 }
 
 function PillarPart({ ghost = false }: { ghost?: boolean }) {
-  const opacity = ghost ? 0.35 : 1;
+  const opacity = ghost ? 0.45 : 1;
   return (
     <group>
       <mesh position={[0, towerHeight / 2, 0]} castShadow={!ghost} receiveShadow={!ghost}>
         <cylinderGeometry args={[towerTopRadius, towerBottomRadius, towerHeight, 20]} />
-        <meshStandardMaterial
-          color="#c4956e"
-          roughness={0.85}
-          transparent
-          opacity={opacity}
-        />
+        <meshStandardMaterial color="#c4956e" roughness={0.85} transparent opacity={opacity} />
       </mesh>
       {[0.3, 0.55, 0.75].map((ratio, i) => (
         <mesh
@@ -53,41 +47,28 @@ function PillarPart({ ghost = false }: { ghost?: boolean }) {
           position={[0, towerHeight * ratio, 0]}
           rotation={[0, (i * Math.PI) / 3, 0]}
         >
-          <boxGeometry args={[towerBottomRadius * 1.6, 0.15 * scale, towerBottomRadius * 0.3]} />
-          <meshStandardMaterial
-            color="#8b5a2b"
-            roughness={0.9}
-            transparent
-            opacity={opacity}
+          <boxGeometry
+            args={[towerBottomRadius * 1.6, 0.15 * scale, towerBottomRadius * 0.3]}
           />
+          <meshStandardMaterial color="#8b5a2b" roughness={0.9} transparent opacity={opacity} />
         </mesh>
       ))}
       <mesh position={[0, towerHeight * 0.35, towerBottomRadius * 0.6]}>
         <boxGeometry args={[0.8 * scale, 1.2 * scale, 0.3 * scale]} />
-        <meshStandardMaterial
-          color="#6b4423"
-          roughness={0.85}
-          transparent
-          opacity={opacity}
-        />
+        <meshStandardMaterial color="#6b4423" roughness={0.85} transparent opacity={opacity} />
       </mesh>
     </group>
   );
 }
 
 function BeamPart({ ghost = false }: { ghost?: boolean }) {
-  const opacity = ghost ? 0.35 : 1;
+  const opacity = ghost ? 0.45 : 1;
   const y = towerHeight + towerTopRadius * 0.5;
   return (
     <group position={[0, y, 0]}>
       <mesh castShadow={!ghost}>
         <boxGeometry args={[2 * scale, 1.5 * scale, 1.8 * scale]} />
-        <meshStandardMaterial
-          color="#b8860b"
-          roughness={0.7}
-          transparent
-          opacity={opacity}
-        />
+        <meshStandardMaterial color="#b8860b" roughness={0.7} transparent opacity={opacity} />
       </mesh>
     </group>
   );
@@ -102,12 +83,10 @@ function BladesPart({
 }) {
   const bladesRef = useRef<THREE.Group>(null);
   const windSpeed = useSceneStore((state) => state.windSpeed);
-  const opacity = ghost ? 0.35 : 1;
+  const opacity = ghost ? 0.45 : 1;
   const y = towerHeight + towerTopRadius * 0.5;
 
-  const rotationSpeed = useMemo(() => {
-    return windSpeed * BLADE_ROTATION_SPEED_MULTIPLIER;
-  }, [windSpeed]);
+  const rotationSpeed = windSpeed * BLADE_ROTATION_SPEED_MULTIPLIER;
 
   useFrame((state, delta) => {
     if (bladesRef.current && rotating) {
@@ -142,21 +121,20 @@ function BladesPart({
                 opacity={opacity}
               />
             </mesh>
+
             <mesh
               position={[bladeLength * 0.75, bladeWidth * 0.8, 0]}
               rotation={[0, 0, 0.3]}
               castShadow={!ghost}
             >
-              <boxGeometry args={[bladeLength * 0.35, bladeWidth * 0.3, bladeThickness * 0.8]} />
-              <meshStandardMaterial
-                color="#deb887"
-                roughness={0.7}
-                transparent
-                opacity={opacity}
+              <boxGeometry
+                args={[bladeLength * 0.35, bladeWidth * 0.3, bladeThickness * 0.8]}
               />
+              <meshStandardMaterial color="#deb887" roughness={0.7} transparent opacity={opacity} />
             </mesh>
           </group>
         ))}
+
         <mesh>
           <cylinderGeometry args={[0.2 * scale, 0.2 * scale, 0.3 * scale, 20]} />
           <meshStandardMaterial
@@ -167,6 +145,7 @@ function BladesPart({
             opacity={opacity}
           />
         </mesh>
+
         <mesh position={[0, 0, 0.15 * scale]}>
           <sphereGeometry args={[0.12 * scale, 16, 16]} />
           <meshStandardMaterial
@@ -183,47 +162,62 @@ function BladesPart({
 }
 
 function RoofPart({ ghost = false }: { ghost?: boolean }) {
-  const opacity = ghost ? 0.35 : 1;
+  const opacity = ghost ? 0.45 : 1;
   const y = towerHeight + towerTopRadius * 0.5;
   return (
     <group position={[0, y, 0]}>
       <mesh position={[0, 1 * scale, 0]} castShadow={!ghost}>
         <coneGeometry args={[1.2 * scale, 1.5 * scale, 4]} />
-        <meshStandardMaterial
-          color="#cd853f"
-          roughness={0.75}
-          transparent
-          opacity={opacity}
-        />
+        <meshStandardMaterial color="#cd853f" roughness={0.75} transparent opacity={opacity} />
       </mesh>
     </group>
   );
 }
 
-function GhostPart({ partType }: { partType: WindmillPartType }) {
-  switch (partType) {
-    case 'foundation':
-      return <FoundationPart ghost />;
-    case 'pillar':
-      return <PillarPart ghost />;
-    case 'beam':
-      return <BeamPart ghost />;
-    case 'blades':
-      return <BladesPart ghost rotating={false} />;
-    case 'roof':
-      return <RoofPart ghost />;
-    default:
-      return null;
-  }
+function GhostPart({ partType, error = false }: { partType: WindmillPartType; error?: boolean }) {
+  const groupRef = useRef<THREE.Group>(null);
+  useFrame((state) => {
+    if (groupRef.current) {
+      const t = state.clock.elapsedTime;
+      groupRef.current.position.y = Math.sin(t * 3) * 0.08;
+    }
+  });
+  const content = (() => {
+    switch (partType) {
+      case 'foundation':
+        return <FoundationPart ghost />;
+      case 'pillar':
+        return <PillarPart ghost />;
+      case 'beam':
+        return <BeamPart ghost />;
+      case 'blades':
+        return <BladesPart ghost rotating={false} />;
+      case 'roof':
+        return <RoofPart ghost />;
+      default:
+        return null;
+    }
+  })();
+
+  return (
+    <group ref={groupRef}>
+      {error ? (
+        <group>
+        </group>
+      ) : (
+          <group>{content}</group>
+      )}
+    </group>
+  );
 }
 
 export default function WindmillBuilder() {
   const groupRef = useRef<THREE.Group>(null);
   const assembledParts = useSceneStore((state) => state.assembledParts);
-  const selectedPart = useSceneStore((state) => state.selectedPart);
+  const draggingPart = useSceneStore((state) => state.draggingPart);
+  const isDragOverBuildZone = useSceneStore((state) => state.isDragOverBuildZone);
   const buildComplete = useSceneStore((state) => state.buildComplete);
   const buildError = useSceneStore((state) => state.buildError);
-  const assemblePart = useSceneStore((state) => state.assemblePart);
 
   const shakeRef = useRef(0);
 
@@ -237,57 +231,46 @@ export default function WindmillBuilder() {
     }
   });
 
-  const handleZoneClick = (e: ThreeEvent<MouseEvent>) => {
-    e.stopPropagation();
-    if (selectedPart) {
-      assemblePart(selectedPart);
-    }
-  };
-
   const nextOrder = assembledParts.length;
   const expectedPart = WINDMILL_PARTS.find((p) => p.order === nextOrder);
-  const shouldShowGhost = selectedPart !== null && selectedPart === expectedPart?.type;
+  const showGhost =
+    draggingPart && isDragOverBuildZone && draggingPart === expectedPart?.type;
+  const isWrongPart =
+    draggingPart && isDragOverBuildZone && draggingPart !== expectedPart?.type;
+
+  const zoneColor = buildError
+    ? '#ef4444'
+    : isWrongPart
+    ? '#f97316'
+    : showGhost
+    ? '#22c55e'
+    : draggingPart
+    ? '#fbbf24'
+    : '#a3e635';
 
   return (
     <group ref={groupRef} position={BUILD_POSITION}>
-      <mesh
-        position={[0, 0.01, 0]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        onClick={handleZoneClick}
-        onPointerOver={(e) => {
-          if (selectedPart) {
-            e.stopPropagation();
-            document.body.style.cursor = 'pointer';
-          }
-        }}
-        onPointerOut={() => {
-          document.body.style.cursor = 'default';
-        }}
-      >
+      <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[4, 48]} />
-        <meshStandardMaterial
-          color={buildError ? '#ef4444' : selectedPart ? '#fbbf24' : '#a3e635'}
-          transparent
-          opacity={0.25}
-        />
+        <meshStandardMaterial color={zoneColor} transparent opacity={0.25} />
       </mesh>
 
       <mesh position={[0, 0.015, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[3.8, 4, 48]} />
         <meshStandardMaterial
-          color={buildError ? '#dc2626' : selectedPart ? '#f59e0b' : '#65a30d'}
+          color={buildError ? '#dc2626' : showGhost ? '#16a34a' : '#65a30d'}
           transparent
           opacity={0.6}
         />
       </mesh>
+
+      {showGhost && <GhostPart partType={draggingPart!} />}
 
       {assembledParts.includes('foundation') && <FoundationPart />}
       {assembledParts.includes('pillar') && <PillarPart />}
       {assembledParts.includes('beam') && <BeamPart />}
       {assembledParts.includes('blades') && <BladesPart rotating={buildComplete} />}
       {assembledParts.includes('roof') && <RoofPart />}
-
-      {shouldShowGhost && <GhostPart partType={selectedPart!} />}
     </group>
   );
 }
